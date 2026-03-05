@@ -21,7 +21,7 @@ class TestServerInitialization(unittest.TestCase):
         mock_config = MagicMock()
         mock_config.ENUMERATORS_COLLECTION_NAME = "Enumerators"
         mock_config.VERSIONS_COLLECTION_NAME = "Versions"
-        mock_config.{{ (repo.name | upper | replace("-", "_")) }}_PORT = 8184
+        mock_config.PLANNING_API_PORT = 8184
         mock_get_config.return_value = mock_config
         
         mock_mongo_instance = MagicMock()
@@ -87,30 +87,58 @@ class TestAppConfiguration(unittest.TestCase):
         response = self.client.post('/dev-login')
         # Should not get 404 (route exists)
         self.assertNotEqual(response.status_code, 404)
-{% for item in service.data_domains.controls %}
-    def test_{{item | lower}}_routes_registered(self):
-        """Test that /api/{{item | lower}} routes are registered."""
-        response = self.client.get('/api/{{item | lower}}')
+
+    def test_scenario_routes_registered(self):
+        """Test that /api/scenario routes are registered."""
+        response = self.client.get('/api/scenario')
         # Should not get 404 (route exists), but may get 401 (auth required)
         self.assertIn(response.status_code, [200, 401, 500])
 
-{% endfor %}
-{% for item in service.data_domains.creates %}
-    def test_{{item | lower}}_routes_registered(self):
-        """Test that /api/{{item | lower}} routes are registered."""
-        response = self.client.get('/api/{{item | lower}}')
+
+    def test_demand_routes_registered(self):
+        """Test that /api/demand routes are registered."""
+        response = self.client.get('/api/demand')
         # Should not get 404 (route exists), but may get 401 (auth required)
         self.assertIn(response.status_code, [200, 401, 500])
 
-{% endfor %}
-{% for item in service.data_domains.consumes %}
-    def test_{{item | lower}}_routes_registered(self):
-        """Test that /api/{{item | lower}} routes are registered."""
-        response = self.client.get('/api/{{item | lower}}')
+
+
+    def test_optimization_routes_registered(self):
+        """Test that /api/optimization routes are registered."""
+        response = self.client.get('/api/optimization')
         # Should not get 404 (route exists), but may get 401 (auth required)
         self.assertIn(response.status_code, [200, 401, 500])
 
-{% endfor %}
+
+
+    def test_organization_routes_registered(self):
+        """Test that /api/organization routes are registered."""
+        response = self.client.get('/api/organization')
+        # Should not get 404 (route exists), but may get 401 (auth required)
+        self.assertIn(response.status_code, [200, 401, 500])
+
+
+    def test_product_routes_registered(self):
+        """Test that /api/product routes are registered."""
+        response = self.client.get('/api/product')
+        # Should not get 404 (route exists), but may get 401 (auth required)
+        self.assertIn(response.status_code, [200, 401, 500])
+
+
+    def test_supplier_routes_registered(self):
+        """Test that /api/supplier routes are registered."""
+        response = self.client.get('/api/supplier')
+        # Should not get 404 (route exists), but may get 401 (auth required)
+        self.assertIn(response.status_code, [200, 401, 500])
+
+
+    def test_analytics_routes_registered(self):
+        """Test that /api/analytics routes are registered."""
+        response = self.client.get('/api/analytics')
+        # Should not get 404 (route exists), but may get 401 (auth required)
+        self.assertIn(response.status_code, [200, 401, 500])
+
+
     
     def test_metrics_route_registered(self):
         """Test that /metrics route is registered."""
@@ -123,15 +151,23 @@ class TestAppConfiguration(unittest.TestCase):
         blueprint_names = [bp.name for bp in self.app.blueprints.values()]
         
         # Check that our custom blueprints are registered
-{% for item in service.data_domains.controls %}
-        self.assertIn('{{item | lower}}_routes', blueprint_names)
-{% endfor %}
-{% for item in service.data_domains.creates %}
-        self.assertIn('{{item | lower}}_routes', blueprint_names)
-{% endfor %}
-{% for item in service.data_domains.consumes %}
-        self.assertIn('{{item | lower}}_routes', blueprint_names)
-{% endfor %}
+
+        self.assertIn('scenario_routes', blueprint_names)
+
+        self.assertIn('demand_routes', blueprint_names)
+
+
+        self.assertIn('optimization_routes', blueprint_names)
+
+
+        self.assertIn('organization_routes', blueprint_names)
+
+        self.assertIn('product_routes', blueprint_names)
+
+        self.assertIn('supplier_routes', blueprint_names)
+
+        self.assertIn('analytics_routes', blueprint_names)
+
     
     def test_url_map_contains_expected_routes(self):
         """Test that URL map contains all expected route patterns."""
@@ -142,15 +178,23 @@ class TestAppConfiguration(unittest.TestCase):
         self.assertTrue(any('/docs' in rule for rule in rules))
         self.assertTrue(any('/api/config' in rule for rule in rules))
         self.assertTrue(any('/dev-login' in rule for rule in rules))
-{% for item in service.data_domains.controls %}
-        self.assertTrue(any('/api/{{item | lower}}' in rule for rule in rules))
-{% endfor %}
-{% for item in service.data_domains.creates %}
-        self.assertTrue(any('/api/{{item | lower}}' in rule for rule in rules))
-{% endfor %}
-{% for item in service.data_domains.consumes %}
-        self.assertTrue(any('/api/{{item | lower}}' in rule for rule in rules))
-{% endfor %}
+
+        self.assertTrue(any('/api/scenario' in rule for rule in rules))
+
+        self.assertTrue(any('/api/demand' in rule for rule in rules))
+
+
+        self.assertTrue(any('/api/optimization' in rule for rule in rules))
+
+
+        self.assertTrue(any('/api/organization' in rule for rule in rules))
+
+        self.assertTrue(any('/api/product' in rule for rule in rules))
+
+        self.assertTrue(any('/api/supplier' in rule for rule in rules))
+
+        self.assertTrue(any('/api/analytics' in rule for rule in rules))
+
         self.assertTrue(any('/metrics' in rule for rule in rules))
 
 
@@ -272,16 +316,16 @@ class TestServerExecution(unittest.TestCase):
     @patch('src.server.app.run')
     @patch('src.server.config')
     def test_main_execution_uses_config_port(self, mock_config, mock_run):
-        """Test that __main__ execution uses {{ (repo.name | upper | replace("-", "_")) }}_PORT from config."""
+        """Test that __main__ execution uses PLANNING_API_PORT from config."""
         # Arrange
-        mock_config.{{ (repo.name | upper | replace("-", "_")) }}_PORT = 9999
+        mock_config.PLANNING_API_PORT = 9999
         
         # Act
         # Simulate __main__ execution
         import src.server as server_module
         if hasattr(server_module, '__name__'):
             # Execute the main block logic
-            api_port = mock_config.{{ (repo.name | upper | replace("-", "_")) }}_PORT
+            api_port = mock_config.PLANNING_API_PORT
             
             # Assert
             self.assertEqual(api_port, 9999)
